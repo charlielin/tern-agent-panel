@@ -31,7 +31,7 @@ Once `agent-panel` is ready, open the sidebar and start an agent in any tab. Ini
 
 A green dot pulses every 1.5 seconds while an agent works. Orange means the agent needs input. Red indicates failure. A hollow circle means idle, and a dotted circle means the status is unknown.
 
-**A steady green dot means a background agent finished a turn.** When Tern reports completion, the dot stays lit until you open the pane, the agent starts another turn, or it needs input. An agent you’re already watching usually goes straight to idle. Clients that only report idle skip this reminder.
+**A steady green dot marks a background turn that ended.** The panel shows it when Tern reports completion or when it sees the agent go from working to idle in the background. Opening the pane, starting another turn or waiting for input clears the reminder. An agent already idle when the panel loads stays idle.
 
 ## Client support
 

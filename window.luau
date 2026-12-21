@@ -1,5 +1,5 @@
 local previous
-local finished, queue = {}, {}
+local working, finished, queue = {}, {}, {}
 local names = {omp = "OMP", pi = "Pi", agy = "agy", codex = "Codex", claude = "Claude Code",
     opencode = "OpenCode", gemini = "Gemini CLI", copilot = "GitHub Copilot"}
 local states = {waiting_input = true, failed = true, working = true, done = true, idle = true, unknown = true}
@@ -60,6 +60,7 @@ local function refresh(cx)
         if a.state ~= "exited" then native[a.pane] = a end
     end
     local focused = cx.session:focused()
+    local nextWorking, nextFinished = {}, {}
     for _, p in ipairs(cx.session:panes()) do
         local id, owner = p.pane, owners[p.tab]
         if not owner or p.exited ~= nil or (p.kind ~= "terminal" and p.kind ~= "agent") then continue end
@@ -71,17 +72,28 @@ local function refresh(cx)
         end
         local state = a and a.state or (p.busy and "working" or "unknown")
         if state == "unknown" then state = terminalState(cx, id, kind) end
-        if id == focused or state == "working" or state == "waiting_input" then finished[id] = nil end
+        if state == "working" then
+            nextWorking[id] = kind
+        elseif id ~= focused and state ~= "waiting_input" and state ~= "failed" then
+            -- Some clients return to the prompt without sending agent_finished.
+            local reminder = finished[id]
+            if not reminder and state == "idle" and working[id] == kind then
+                reminder = "done"
+            end
+            nextFinished[id] = reminder
+            state = reminder or state
+        end
         local title = p.title:gsub("^π %- ", ""):gsub("^󰚩 ", "")
         if kind == "pi" then
             local suffix = " - " .. (p.cwd:match("[^/]+$") or "")
             if title:sub(-#suffix) == suffix then title = title:sub(1, -#suffix - 1) end
         end
         local root = {pane = id, kind = kind, name = title ~= "" and title or names[kind] or "Agent",
-            active = id == focused, state = finished[id] or state}
+            active = id == focused, state = state}
         root.position = positions[p.tab]
         table.insert(owner.roots, root)
     end
+    working, finished = nextWorking, nextFinished
     local function before(a, b)
         if a.position ~= b.position then return a.position < b.position end
         return a.pane < b.pane
