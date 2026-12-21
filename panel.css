@@ -1,0 +1,39 @@
+.at-panel { display: flex; flex-direction: column; width: 100%; min-height: 0; max-height: 70vh; font-size: 13px; }
+.at-panel.closed { height: 32px; border-top: 1px solid #85899b44; }
+.at-grip { height: 10px; flex-shrink: 0; cursor: ns-resize; display: flex; align-items: center; user-select: none; }
+.at-divider { width: 100%; height: 2px; background: #85899b44; pointer-events: none; }
+.at-grip:hover .at-divider, .at-grip.active .at-divider { background: #8795ba; }
+.at-panel button { background: transparent; color: inherit; border: none; padding: 0; min-width: 0; cursor: pointer; }
+.at-head, .at-row, .at-link { display: flex; flex-direction: row; align-items: center; }
+.at-head { height: 32px; flex-shrink: 0; padding: 0 9px; }
+.at-heading, .at-name, .at-link { flex: 1; text-align: left; min-width: 0; }
+.at-heading { font-weight: 600; }
+.at-fold { width: 20px; height: 24px; text-align: center; flex-shrink: 0; }
+.at-list { overflow-y: auto; min-height: 0; flex: 1; padding: 0 6px 6px; }
+.at-group { opacity: 0.65; font-size: 12px; padding: 6px 5px 3px; }
+.at-row { height: 26px; flex-shrink: 0; padding: 0 5px; border-radius: 5px; }
+.at-row.selected { background: #8795ba30; }
+.at-row:hover, .at-fold:hover { background: #8795ba22; }
+.at-link { height: 26px; }
+.at-name, .at-group { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-line { font-family: monospace; white-space: pre; opacity: 0.55; margin: 0 4px 0 8px; }
+.at-icon { width: 17px; height: 17px; margin-right: 7px; flex-shrink: 0; text-align: center; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.at-icon { background-image: url(icons/agent.svg); }
+.at-icon.codex { background-image: url(icons/codex.svg); }
+.at-icon.claude { background-image: url(icons/claude.svg); }
+.at-icon.opencode { background-image: url(icons/opencode.svg); }
+.at-icon.gemini { background-image: url(icons/gemini.svg); }
+.at-icon.copilot { background-image: url(icons/copilot.svg); }
+.at-icon.agy { background-image: url(icons/antigravity.png); }
+.at-icon.pi { background-image: url(icons/pi-coding-agent.svg); }
+.at-icon.omp { background-image: url(icons/omp.png); }
+.at-dot { width: 12px; margin-left: 5px; text-align: center; font-size: 10px; flex-shrink: 0; }
+.at-dot.working { color: #42b594; animation: at-agent-pulse 1.5s ease-in-out infinite; }
+@keyframes at-agent-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.at-panel .waiting_input { color: #dc9a42; }
+.at-panel .failed { color: #e36e77; }
+.at-panel .done { color: #749eef; }
+.at-panel .unknown, .at-panel .idle { opacity: 0.6; }
