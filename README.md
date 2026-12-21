@@ -6,7 +6,7 @@ Track coding agents across every session in the current [Tern](https://docs.sten
 
 <img src="assets/agent-panel-en.png" width="296" alt="Two Tern sessions with Scout and Reviewer working under Refactor login in the API Server session">
 
-The screenshot uses sample sessions. The two blue dots show a completed subtask and a background agent that finished a turn.
+The screenshot uses sample sessions. Scout and Add UI tests have finished. Their green dots stay lit.
 
 ## Installation
 
@@ -33,7 +33,7 @@ Once `agent-panel` is ready, open the sidebar and start an agent in any tab. Ini
 
 A green dot pulses every 1.5 seconds while an agent works. Orange means the agent needs input. Red indicates failure. A hollow circle means idle, and a dotted circle means the status is unknown.
 
-**When does a blue dot appear?** An agent in the focused pane usually returns directly to idle when its turn ends. For a background pane, a blue dot appears when Tern reports completion. Focusing the pane, starting another turn, or entering the waiting-for-input state clears the dot. Clients that only report idle won’t trigger this notification. A blue dot beside a subagent means its task log records completion.
+**A steady green dot means a task finished.** If Tern reports that a background agent finished a turn, the dot stays lit until you open its pane, it starts another turn, or it needs input. An agent you’re already watching usually goes straight to idle. Clients that only report idle skip this reminder. For a subagent, a steady green dot means its task log records completion.
 
 ## Client support
 

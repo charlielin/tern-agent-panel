@@ -28,12 +28,12 @@
 .at-icon.pi { background-image: url(icons/pi-coding-agent.svg); }
 .at-icon.omp { background-image: url(icons/omp.png); }
 .at-dot { width: 12px; margin-left: 5px; text-align: center; font-size: 10px; flex-shrink: 0; }
-.at-dot.working { color: #42b594; animation: at-agent-pulse 1.5s ease-in-out infinite; }
+.at-dot.working, .at-dot.done { color: #42b594; }
+.at-dot.working { animation: at-agent-pulse 1.5s ease-in-out infinite; }
 @keyframes at-agent-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
 }
 .at-panel .waiting_input { color: #dc9a42; }
 .at-panel .failed { color: #e36e77; }
-.at-panel .done { color: #749eef; }
 .at-panel .unknown, .at-panel .idle { opacity: 0.6; }
