@@ -1,8 +1,8 @@
 schema = 1
 id = "agent-panel"
-name = "Agent Tree"
-version = "0.1.0"
-description = "按会话查看主 Agent 和子任务，点击定位到所属终端。"
+name = "Agent Panel"
+version = "0.2.0"
+description = "按会话查看 Agent 状态，点击跳转到对应窗格。"
 window = "window.luau"
 styles = ["panel.css"]
 

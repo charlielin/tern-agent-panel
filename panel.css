@@ -8,15 +8,13 @@
 .at-head { height: 32px; flex-shrink: 0; padding: 0 9px; }
 .at-heading, .at-name, .at-link { flex: 1; text-align: left; min-width: 0; }
 .at-heading { font-weight: 600; }
-.at-fold { width: 20px; height: 24px; text-align: center; flex-shrink: 0; }
 .at-list { overflow-y: auto; min-height: 0; flex: 1; padding: 0 6px 6px; }
 .at-group { opacity: 0.65; font-size: 12px; padding: 6px 5px 3px; }
 .at-row { height: 26px; flex-shrink: 0; padding: 0 5px; border-radius: 5px; }
 .at-row.selected { background: #8795ba30; }
-.at-row:hover, .at-fold:hover { background: #8795ba22; }
+.at-row:hover { background: #8795ba22; }
 .at-link { height: 26px; }
 .at-name, .at-group { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.at-line { font-family: monospace; white-space: pre; opacity: 0.55; margin: 0 4px 0 8px; }
 .at-icon { width: 17px; height: 17px; margin-right: 7px; flex-shrink: 0; text-align: center; background-size: contain; background-position: center; background-repeat: no-repeat; }
 .at-icon { background-image: url(icons/agent.svg); }
 .at-icon.codex { background-image: url(icons/codex.svg); }

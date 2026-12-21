@@ -1,15 +1,35 @@
-local worker, pending, previous
-local snapshot, finished, queue = {}, {}, {}
+local previous
+local finished, queue = {}, {}
 local names = {omp = "OMP", pi = "Pi", agy = "agy", codex = "Codex", claude = "Claude Code",
     opencode = "OpenCode", gemini = "Gemini CLI", copilot = "GitHub Copilot"}
 local states = {waiting_input = true, failed = true, working = true, done = true, idle = true, unknown = true}
 
-local function needsAttention(node)
-    if node.state == "waiting_input" or node.state == "failed" then return true end
-    for _, child in ipairs(node.children or {}) do
-        if needsAttention(child) then return true end
+local aliases = {
+    antigravity = "agy", ["claude-code"] = "claude", ["codex-cli"] = "codex",
+    ["opencode-ai"] = "opencode", ["gemini-cli"] = "gemini",
+    ["github-copilot"] = "copilot", ["copilot-cli"] = "copilot",
+}
+
+local function programKind(program)
+    if not program then return nil end
+    local name = program:lower():gsub("\\", "/"):match("[^/]+$")
+    if not name then return nil end
+    name = name:gsub("%.exe$", ""):gsub("%.[cm]?js$", "")
+    return aliases[name] or (names[name] and name)
+end
+
+local function commandKind(line)
+    if type(line) ~= "string" then return nil end
+    local command, arg = line:match("^%s*(%S+)%s*(%S*)")
+    if not command then return nil end
+    local kind = programKind(command)
+    if kind then return kind end
+    local runner = command:match("[^/]+$")
+    if runner == "node" or runner == "bun" or runner == "npx" or runner == "bunx" then
+        local packageName = arg:match("/node_modules/@[^/]+/([^/]+)/") or arg:match("/node_modules/([^/]+)/")
+        return programKind(packageName) or programKind(arg)
     end
-    return false
+    return nil
 end
 
 local function terminalState(cx, pane, kind)
@@ -26,7 +46,7 @@ local function terminalState(cx, pane, kind)
     return "unknown"
 end
 
-local function refresh(cx, sample)
+local function refresh(cx)
     local sessions, owners, native, positions = {}, {}, {}, {}
     for _, s in ipairs(cx.session:sessions()) do
         local group = {name = s.name, roots = tern.json.array()}
@@ -40,33 +60,25 @@ local function refresh(cx, sample)
         if a.state ~= "exited" then native[a.pane] = a end
     end
     local focused = cx.session:focused()
-    local requests = tern.json.array()
     for _, p in ipairs(cx.session:panes()) do
         local id, owner = p.pane, owners[p.tab]
         if not owner or p.exited ~= nil or (p.kind ~= "terminal" and p.kind ~= "agent") then continue end
-        local a, extra = native[id], snapshot[id]
-        local hint = (p.running and p.running.line or p.title):lower():match("^%S+") or ""
-        if a or p.kind == "agent" or p.at_prompt ~= true or hint == "agy" or hint == "π" then
-            table.insert(requests, {pane = id, hint = hint, cwd = p.cwd})
-        else
-            extra = nil
+        local a = native[id]
+        local kind = programKind(p.program) or commandKind(a and a.command) or commandKind(p.running and p.running.line)
+        if not kind then
+            if not a and p.kind ~= "agent" then continue end
+            kind = (p.title:match("^π %- ") and "pi") or (p.title:match("^󰚩 ") and "omp") or "agent"
         end
-        if not a and not extra and p.kind ~= "agent" then continue end
-        local state = a and a.state or (extra and extra.state) or "unknown"
-        if not a and p.busy then state = "working" end
-        if state == "unknown" and extra then state = terminalState(cx, id, extra.kind) end
+        local state = a and a.state or (p.busy and "working" or "unknown")
+        if state == "unknown" then state = terminalState(cx, id, kind) end
         if id == focused or state == "working" or state == "waiting_input" then finished[id] = nil end
-        local command = a and type(a.command) == "string" and a.command:lower():match("^%S+")
-        local program = command and command:match("[^/]+$")
-        local kind = extra and extra.kind or (names[program] and program)
-            or (p.title:match("^π %- ") and "pi") or (p.title:match("^󰚩 ") and "omp") or "agent"
         local title = p.title:gsub("^π %- ", ""):gsub("^󰚩 ", "")
         if kind == "pi" then
             local suffix = " - " .. (p.cwd:match("[^/]+$") or "")
             if title:sub(-#suffix) == suffix then title = title:sub(1, -#suffix - 1) end
         end
         local root = {pane = id, kind = kind, name = title ~= "" and title or names[kind] or "Agent",
-            active = id == focused, state = finished[id] or state, children = extra and extra.children or tern.json.array()}
+            active = id == focused, state = finished[id] or state}
         root.position = positions[p.tab]
         table.insert(owner.roots, root)
     end
@@ -80,19 +92,17 @@ local function refresh(cx, sample)
         if #group.roots == 0 then continue end
         table.sort(group.roots, before)
         for _, root in ipairs(group.roots) do
-            if root.state == "done" or needsAttention(root) then table.insert(queue, root.pane) end
+            if root.state == "done" or root.state == "failed" or root.state == "waiting_input" then
+                table.insert(queue, root.pane)
+            end
         end
         table.insert(groups, group)
     end
-    local model = {groups = groups, offline = not worker}
+    local model = {groups = groups}
     local encoded = tern.json.encode(model)
     if previous ~= encoded then
         tern.ui.update("agents", model)
         previous = encoded
-    end
-    if sample and worker and not pending then
-        worker:write(tern.json.encode({window = cx:window_key(), panes = requests}) .. "\n")
-        pending = true
     end
 end
 
@@ -123,39 +133,21 @@ local function start(cx)
         end,
         closed = function(reason, err) tern.log.warn(reason, err) end,
     })
-    local home = tern.getenv("HOME")
-    local path = home .. "/.local/bin:" .. (tern.getenv("PATH") or "") .. ":/opt/homebrew/bin:" .. home .. "/.local/share/mise/shims"
-    worker = tern.process.spawn({"/usr/bin/env", "node", tern.plugin.dir .. "/monitor.mjs"}, {
-        env = {PATH = path},
-        stdout = function(line, context)
-            pending = false
-            snapshot = {}
-            for _, item in ipairs(tern.json.decode(line)) do snapshot[item.pane] = item end
-            refresh(context, false)
-        end,
-        stderr = function(line) tern.log.warn(line) end,
-        exit = function(_, context)
-            worker = nil
-            snapshot = {}
-            refresh(context, false)
-        end,
-    })
     local function tick(context)
         tern.timer(3000, tick)
-        refresh(context, true)
+        refresh(context)
     end
     tick(cx)
 end
 
 -- window_start fires only once per window, including across plugin reloads.
 tern.timer(1, start)
-tern.on("unload", function() if worker then worker:kill() end end)
 tern.on("agent_finished", function(ev, cx)
     if ev.result == "done" or ev.result == "failed" then finished[ev.pane] = ev.result else finished[ev.pane] = nil end
-    if previous then refresh(cx, false) end
+    if previous then refresh(cx) end
 end)
 for _, event in ipairs({"focus", "agent_state"}) do
-    tern.on(event, function(_, cx) if previous then refresh(cx, false) end end)
+    tern.on(event, function(_, cx) if previous then refresh(cx) end end)
 end
 tern.command({id = "next", title = "定位下一个待处理 Agent", keys = {"ctrl+alt+j"}, run = function(cx)
     if #queue == 0 then return end

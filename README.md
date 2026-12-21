@@ -2,15 +2,15 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-Track coding agents across every session in the current [Tern](https://docs.stencil.so/tern/) window. The panel sits at the bottom of the sidebar and follows your session and tab order. Agents stay in place as their status changes. Expand an agent to see its subtasks when the client reports parent and child relationships.
+Track coding agents across every session in the current [Tern](https://docs.stencil.so/tern/) window. Each detected agent pane gets one row at the bottom of the sidebar. Rows follow your session and tab order and stay in place as status changes.
 
-<img src="assets/agent-panel-en.png" width="296" alt="Two Tern sessions with Scout and Reviewer working under Refactor login in the API Server session">
+<img src="assets/agent-panel-en.png" width="296" alt="Six agent panes grouped under API Server and Web App">
 
-The screenshot uses sample sessions. Scout and Add UI tests have finished. Their green dots stay lit.
+In this example, Add UI tests has finished and its green dot stays lit.
 
 ## Installation
 
-Tested on macOS with Tern 1.0.1 and Node.js 26. Make sure `tern` and `node` are on Tern’s `PATH`. The plugin bundles its icons and uses Node.js built-ins and the macOS tools `ps` and `lsof`. It requires no additional Tern plugins or npm packages.
+The plugin runs entirely inside Tern using its built-in Luau runtime. It bundles its icons and requires no additional tools or plugins. Tested on macOS with Tern 1.0.1.
 
 ```sh
 tern plugin install github.com/charlielin/tern-agent-panel
@@ -24,8 +24,6 @@ Once `agent-panel` is ready, open the sidebar and start an agent in any tab. Ini
 | Action | Result |
 | --- | --- |
 | Click an agent | Switch to its tab and focus its pane |
-| Click a subagent | Focus the parent agent’s pane |
-| Click the triangle beside a name | Expand or collapse that branch |
 | Hover over a row | See the full title and status |
 | Press `Ctrl + Option + J` | Jump to the next agent that needs attention |
 | Drag the divider above Agents | Resize the panel and save its height on release |
@@ -33,23 +31,15 @@ Once `agent-panel` is ready, open the sidebar and start an agent in any tab. Ini
 
 A green dot pulses every 1.5 seconds while an agent works. Orange means the agent needs input. Red indicates failure. A hollow circle means idle, and a dotted circle means the status is unknown.
 
-**A steady green dot means a task finished.** If Tern reports that a background agent finished a turn, the dot stays lit until you open its pane, it starts another turn, or it needs input. An agent you’re already watching usually goes straight to idle. Clients that only report idle skip this reminder. For a subagent, a steady green dot means its task log records completion.
+**A steady green dot means a background agent finished a turn.** When Tern reports completion, the dot stays lit until you open the pane, the agent starts another turn, or it needs input. An agent you’re already watching usually goes straight to idle. Clients that only report idle skip this reminder.
 
 ## Client support
 
-| Client | What the panel can detect |
-| --- | --- |
-| OMP and Pi | Nested subagents linked by parent session records in open session logs |
-| Antigravity CLI | Child processes, though tasks running inside the same process may be invisible |
-| Claude Code and Codex | Subagents linked through accessible session logs and task records |
-| OpenCode, Gemini CLI and GitHub Copilot CLI | Foreground processes and client icons. Internal tasks are not tracked. |
-| Other clients | A generic robot icon for panes Tern identifies as agents |
-
-OMP, Pi and Antigravity CLI were tested with live sessions. Other clients were tested using sample process or log data. Remote processes and logs may be inaccessible from your machine. Missing logs or parent references can leave gaps in the tree.
+The panel recognizes OMP, Pi, Antigravity CLI, Claude Code, Codex, OpenCode, Gemini CLI and GitHub Copilot CLI by the program or command Tern reports. Other panes marked as agents by Tern get a generic robot icon. If a launcher hides the command and Tern does not identify the pane as an agent, the pane may be missing. Internal subagents are not listed.
 
 ## Local data access
 
-The plugin reads Tern pane metadata, foreground process details and relevant session logs locally. When status information is missing for Pi or Antigravity CLI, it also reads the last few lines of terminal output. It does not upload session content. Keep in mind that session titles are visible when sharing your screen.
+The plugin reads pane titles, program names, commands and agent status through Tern. When status information is missing for Pi or Antigravity CLI, it also reads the last few lines of terminal output. It does not scan system processes, open session logs or upload session content. Session titles are visible when sharing your screen.
 
 ## Updating and uninstalling
 
