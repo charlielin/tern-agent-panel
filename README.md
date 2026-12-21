@@ -2,6 +2,8 @@
 
 在 [Tern](https://docs.stencil.so/tern/) 左侧栏底部查看当前窗口各个会话中的编程 Agent。面板按会话和标签页的顺序排列，运行状态变化时，列表位置保持不变。能识别父子关系时，子 Agent 会显示在主 Agent 下方。
 
+<img src="assets/agent-panel.png" width="296" alt="Tern 的 Agents 面板示例，按 API Server 和 Web App 分组，展示主 Agent、Scout 和 Reviewer 子任务以及状态指示灯">
+
 ## 安装
 
 已在 macOS、Tern 1.0.1 和 Node.js 26 上验证。请确保 Tern 能从 `PATH` 找到 `tern` 和 `node`。插件内置图标，使用 Node.js 标准库和 macOS 自带的 `ps`、`lsof`，无需安装其他 Tern 插件或 npm 包。
