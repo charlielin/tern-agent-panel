@@ -1,7 +1,8 @@
 local previous
+local floating = false
 local working, finished, queue = {}, {}, {}
 local hostTitles = {}
-local names = {omp = "OMP", pi = "Pi", agy = "agy", codex = "Codex", claude = "Claude Code",
+local names = {vibe = "Mistral Vibe", omp = "OMP", pi = "Pi", agy = "agy", codex = "Codex", claude = "Claude Code",
     opencode = "OpenCode", gemini = "Gemini CLI", copilot = "GitHub Copilot"}
 local states = {waiting_input = true, failed = true, working = true, done = true, idle = true, unknown = true}
 
@@ -71,7 +72,8 @@ local function refresh(cx)
         local id, owner = p.pane, owners[p.tab]
         if not owner or p.exited ~= nil or (p.kind ~= "terminal" and p.kind ~= "agent") then continue end
         local a = native[id]
-        local kind = programKind(p.program) or commandKind(a and a.command) or commandKind(p.running and p.running.line)
+        local kind = (a and a.omp_session_file and "omp") or programKind(p.program)
+            or commandKind(a and a.command) or commandKind(p.running and p.running.line)
         if not kind then
             if not a and p.kind ~= "agent" then continue end
             kind = (p.title:match("^π %- ") and "pi") or (p.title:match("^󰚩 ") and "omp") or "agent"
@@ -139,7 +141,7 @@ local function refresh(cx)
         end
         table.insert(groups, group)
     end
-    local model = {groups = groups}
+    local model = {groups = groups, floating = floating}
     local encoded = tern.json.encode(model)
     if previous ~= encoded then
         tern.ui.update("agents", model)
@@ -147,16 +149,21 @@ local function refresh(cx)
     end
 end
 
-local function start(cx)
+local function mount(cx, floatingMode)
+    if previous then tern.ui.unmount("agents") end
+    floating = floatingMode
     local height = tern.kv.get("height") or 350
     local function applyHeight(px)
-        tern.css("height", ".at-panel:not(.closed) { height: " .. px .. "px; }")
+        tern.css("height", ".at-panel:not(.closed):not(.floating) { height: " .. px .. "px; }")
     end
     applyHeight(height)
     tern.ui.mount("agents", {
-        slot = "sidebar.panel", model = {groups = tern.json.array()},
+        slot = floating and "overlay.panel" or "sidebar.panel",
+        model = {groups = tern.json.array(), floating = floating},
         event = function(ev, context)
-            if ev.ev == "focusAgent" then
+            if ev.ev == "dock" then
+                mount(context, false)
+            elseif ev.ev == "focusAgent" then
                 local id = tonumber(ev.value)
                 if id and context.session:pane(id) then context.layout:focus(id) end
             elseif ev.ev == "pointercancel" then
@@ -174,11 +181,21 @@ local function start(cx)
         end,
         closed = function(reason, err) tern.log.warn(reason, err) end,
     })
+    previous = nil
+    refresh(cx)
+end
+
+tern.command({id = "float", title = "Agent Panel：切换浮窗与侧栏", run = function(cx)
+    mount(cx, not floating)
+end})
+
+local function start(cx)
+    if not previous then mount(cx, false) end
     local function tick(context)
         tern.timer(3000, tick)
         refresh(context)
     end
-    tick(cx)
+    tern.timer(3000, tick)
 end
 
 -- window_start fires only once per window, including across plugin reloads.

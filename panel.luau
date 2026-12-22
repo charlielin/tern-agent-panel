@@ -18,8 +18,9 @@ local function draw(ui, nextModel)
         if tag == "button" then ui.bind(k, "click") end
         return k
     end
-    add("", "div", compact and "at-panel closed" or "at-panel", nil, "tree")
-    if not compact then
+    local class = compact and "at-panel closed" or "at-panel"
+    add("", "div", model.floating and class .. " floating" or class, nil, "tree")
+    if not compact and not model.floating then
         add("tree", "div", "at-grip", nil, "grip")
         add("grip", "div", "at-divider")
         ui.attr("grip", "title", "上下拖动调整高度")
@@ -29,6 +30,9 @@ local function draw(ui, nextModel)
     end
     local head = add("tree", "div", "at-head")
     add(head, "button", "at-heading", nil, "toggle")
+    if model.floating then
+        add(head, "button", "at-dock", "回到侧栏", "dock")
+    end
     local list = add("tree", "div", "at-list")
     for _, group in ipairs(model.groups) do
         total += #group.roots
@@ -66,6 +70,7 @@ local function event(ui, ev)
         end
         return
     end
+    if ev.key == "dock" then ui.send("agents", "dock", ""); return end
     local target = targets[ev.key]
     if ev.key == "toggle" then compact = not compact
     elseif target then ui.send("agents", "focusAgent", tostring(target)); return

@@ -10,7 +10,7 @@
 
 ## 安装
 
-插件完全使用 Tern 内置的 Luau 运行，图标随插件提供，无需额外安装工具或其他插件。已在 macOS 的 Tern 1.0.1 上验证。
+插件完全使用 Tern 内置的 Luau 运行，图标随插件提供，无需额外安装工具或其他插件。已在 macOS 的 Tern 1.0.2 上验证。
 
 ```sh
 tern plugin install github.com/charlielin/tern-agent-panel
@@ -27,6 +27,7 @@ tern plugin list
 | 悬停在 Agent 行上 | 查看完整标题和状态 |
 | 按 `Ctrl + Option + J` | 跳到下一个需要处理的 Agent |
 | 拖动 Agents 上方的分隔线 | 调整面板高度，松开后自动保存 |
+| 在命令面板运行 `Agent Panel：切换浮窗与侧栏` | 将列表移到窗口右上角，跨标签页保持可见。再次运行或点击「回到侧栏」即可还原 |
 | 点击 Agents 标题 | 折叠或展开整个面板 |
 
 绿色圆点每 1.5 秒明暗变化一次，表示正在运行。橙色表示等待输入，红色表示失败。空心圆表示空闲，虚线圆表示状态未知。
@@ -35,7 +36,7 @@ tern plugin list
 
 ## 客户端支持
 
-面板根据 Tern 提供的程序名或命令识别 OMP、Pi、Antigravity CLI、Claude Code、Codex、OpenCode、Gemini CLI 和 GitHub Copilot CLI。Tern 标记为 Agent 的其他窗格使用通用机器人图标。如果启动器隐藏了实际命令，且 Tern 未将窗格标记为 Agent，该窗格可能不会显示。面板不列出客户端内部的子 Agent。
+面板根据 Tern 提供的程序名或命令识别 OMP、Pi、Antigravity CLI、Claude Code、Codex、OpenCode、Mistral Vibe、Gemini CLI 和 GitHub Copilot CLI。Tern 标记为 Agent 的其他窗格使用通用机器人图标。如果启动器隐藏了实际命令，且 Tern 未将窗格标记为 Agent，该窗格可能不会显示。面板不列出客户端内部的子 Agent。 对于从 Shell 启动的 OMP，面板也会根据 Tern 是否上报会话文件来识别，无需打开该文件。
 
 Antigravity CLI 优先显示 Tern 窗口提供的标题。窗口只提供程序名时，面板向本地 Tern 宿主查询原始窗格标题。两处都没有标题时显示 `agy`。
 
@@ -58,6 +59,7 @@ tern plugin install github.com/charlielin/tern-agent-panel --force
 ```sh
 git clone https://github.com/charlielin/tern-agent-panel.git
 cd tern-agent-panel
+tern plugin test .
 tern plugin link "$PWD"
 tern plugin reload agent-panel
 ```

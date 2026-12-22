@@ -1,7 +1,7 @@
 schema = 1
 id = "agent-panel"
 name = "Agent Panel"
-version = "0.2.2"
+version = "0.3.0"
 description = "按会话查看 Agent 状态，点击跳转到对应窗格。"
 host = "host.luau"
 window = "window.luau"

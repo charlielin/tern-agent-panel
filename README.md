@@ -10,7 +10,7 @@ In this example, Add UI tests has finished and its green dot stays lit.
 
 ## Installation
 
-The plugin runs entirely inside Tern using its built-in Luau runtime. It bundles its icons and requires no additional tools or plugins. Tested on macOS with Tern 1.0.1.
+The plugin runs entirely inside Tern using its built-in Luau runtime. It bundles its icons and requires no additional tools or plugins. Tested on macOS with Tern 1.0.2.
 
 ```sh
 tern plugin install github.com/charlielin/tern-agent-panel
@@ -27,6 +27,7 @@ Once `agent-panel` is ready, open the sidebar and start an agent in any tab. Ini
 | Hover over a row | See the full title and status |
 | Press `Ctrl + Option + J` | Jump to the next agent that needs attention |
 | Drag the divider above Agents | Resize the panel and save its height on release |
+| Run `Agent Panel：切换浮窗与侧栏` in the command palette | Float the list in the top right across tabs. Run again or click `回到侧栏` to dock it |
 | Click the Agents heading | Collapse or expand the panel |
 
 A green dot pulses every 1.5 seconds while an agent works. Orange means the agent needs input. Red indicates failure. A hollow circle means idle, and a dotted circle means the status is unknown.
@@ -35,7 +36,7 @@ A green dot pulses every 1.5 seconds while an agent works. Orange means the agen
 
 ## Client support
 
-The panel recognizes OMP, Pi, Antigravity CLI, Claude Code, Codex, OpenCode, Gemini CLI and GitHub Copilot CLI by the program or command Tern reports. Other panes marked as agents by Tern get a generic robot icon. If a launcher hides the command and Tern does not identify the pane as an agent, the pane may be missing. Internal subagents are not listed.
+The panel recognizes OMP, Pi, Antigravity CLI, Claude Code, Codex, OpenCode, Mistral Vibe, Gemini CLI and GitHub Copilot CLI by the program or command Tern reports. Other panes marked as agents by Tern get a generic robot icon. If a launcher hides the command and Tern does not identify the pane as an agent, the pane may be missing. Internal subagents are not listed. The panel also recognizes OMP in a shell when Tern reports a session file, without opening the file.
 
 Antigravity CLI rows use the title reported by Tern. When the window reports only the program name, the panel checks the local Tern host for the original pane title. If neither provides a title, the panel shows `agy`.
 
@@ -58,6 +59,7 @@ To uninstall, run `tern plugin remove agent-panel`.
 ```sh
 git clone https://github.com/charlielin/tern-agent-panel.git
 cd tern-agent-panel
+tern plugin test .
 tern plugin link "$PWD"
 tern plugin reload agent-panel
 ```

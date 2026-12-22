@@ -1,0 +1,17 @@
+tabs vertical
+ready
+run "vibe() { cat; }"
+type "vibe"
+key Enter
+wait 300
+plugins run plugin.agent-panel.float
+tab new
+wait 250
+hover .floating .at-icon.vibe
+shot floating
+click .floating .at-heading
+hover .floating.closed .at-dock
+click .at-dock
+wait 200
+hover .at-grip
+shot docked
