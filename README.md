@@ -37,6 +37,8 @@ A green dot pulses every 1.5 seconds while an agent works. Orange means the agen
 
 The panel recognizes OMP, Pi, Antigravity CLI, Claude Code, Codex, OpenCode, Gemini CLI and GitHub Copilot CLI by the program or command Tern reports. Other panes marked as agents by Tern get a generic robot icon. If a launcher hides the command and Tern does not identify the pane as an agent, the pane may be missing. Internal subagents are not listed.
 
+Antigravity CLI rows use the title reported by Tern. When the window reports only the program name, the panel checks the local Tern host for the original pane title. If neither provides a title, the panel shows `agy`.
+
 ## Local data access
 
 The plugin reads pane titles, program names, commands and agent status through Tern. When status information is missing for Pi or Antigravity CLI, it also reads the last few lines of terminal output. It does not scan system processes, open session logs or upload session content. Session titles are visible when sharing your screen.

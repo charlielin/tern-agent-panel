@@ -1,5 +1,6 @@
 local previous
 local working, finished, queue = {}, {}, {}
+local hostTitles = {}
 local names = {omp = "OMP", pi = "Pi", agy = "agy", codex = "Codex", claude = "Claude Code",
     opencode = "OpenCode", gemini = "Gemini CLI", copilot = "GitHub Copilot"}
 local states = {waiting_input = true, failed = true, working = true, done = true, idle = true, unknown = true}
@@ -46,6 +47,10 @@ local function terminalState(cx, pane, kind)
     return "unknown"
 end
 
+local function hasAgyTitle(title)
+    return type(title) == "string" and title ~= "" and title ~= "agy" and title ~= "antigravity"
+end
+
 local function refresh(cx)
     local sessions, owners, native, positions = {}, {}, {}, {}
     for _, s in ipairs(cx.session:sessions()) do
@@ -61,6 +66,7 @@ local function refresh(cx)
     end
     local focused = cx.session:focused()
     local nextWorking, nextFinished = {}, {}
+    local nextHostTitles, requestedTitles = {}, {}
     for _, p in ipairs(cx.session:panes()) do
         local id, owner = p.pane, owners[p.tab]
         if not owner or p.exited ~= nil or (p.kind ~= "terminal" and p.kind ~= "agent") then continue end
@@ -87,6 +93,15 @@ local function refresh(cx)
         if kind == "pi" then
             local suffix = " - " .. (p.cwd:match("[^/]+$") or "")
             if title:sub(-#suffix) == suffix then title = title:sub(1, -#suffix - 1) end
+        elseif kind == "agy" and not hasAgyTitle(title) then
+            local key = tostring(id)
+            local cached = hostTitles[key]
+            if cached == nil then
+                requestedTitles[key] = true
+                cached = requestedTitles
+            end
+            nextHostTitles[key] = cached
+            title = hasAgyTitle(cached) and cached or names[kind]
         end
         local root = {pane = id, kind = kind, name = title ~= "" and title or names[kind] or "Agent",
             active = id == focused, state = state}
@@ -94,6 +109,20 @@ local function refresh(cx)
         table.insert(owner.roots, root)
     end
     working, finished = nextWorking, nextFinished
+    hostTitles = nextHostTitles
+    if next(requestedTitles) then
+        cx.hosts:send("local", requestedTitles, {timeout_ms = 3000}):next(function(titles, _, context)
+            local changed = false
+            for key in pairs(requestedTitles) do
+                if hostTitles[key] == requestedTitles then
+                    local title = titles and titles[key]
+                    hostTitles[key] = hasAgyTitle(title) and title or false
+                    changed = changed or hostTitles[key] ~= false
+                end
+            end
+            if changed then refresh(context) end
+        end)
+    end
     local function before(a, b)
         if a.position ~= b.position then return a.position < b.position end
         return a.pane < b.pane
@@ -161,6 +190,13 @@ end)
 for _, event in ipairs({"focus", "agent_state"}) do
     tern.on(event, function(_, cx) if previous then refresh(cx) end end)
 end
+tern.on("title", function(ev, cx)
+    local key = tostring(ev.pane)
+    if hostTitles[key] ~= nil then
+        hostTitles[key] = nil
+        refresh(cx)
+    end
+end)
 tern.command({id = "next", title = "定位下一个待处理 Agent", keys = {"ctrl+alt+j"}, run = function(cx)
     if #queue == 0 then return end
     local i = table.find(queue, cx.session:focused()) or 0

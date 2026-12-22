@@ -37,6 +37,8 @@ tern plugin list
 
 面板根据 Tern 提供的程序名或命令识别 OMP、Pi、Antigravity CLI、Claude Code、Codex、OpenCode、Gemini CLI 和 GitHub Copilot CLI。Tern 标记为 Agent 的其他窗格使用通用机器人图标。如果启动器隐藏了实际命令，且 Tern 未将窗格标记为 Agent，该窗格可能不会显示。面板不列出客户端内部的子 Agent。
 
+Antigravity CLI 优先显示 Tern 窗口提供的标题。窗口只提供程序名时，面板向本地 Tern 宿主查询原始窗格标题。两处都没有标题时显示 `agy`。
+
 ## 数据访问
 
 插件通过 Tern 读取窗格标题、程序名、命令和 Agent 状态。Pi 或 Antigravity CLI 缺少状态信息时，插件还会读取终端末尾几行。插件不扫描系统进程、不读取会话日志，也不上传会话内容。屏幕共享时请注意侧栏中可见的会话标题。
