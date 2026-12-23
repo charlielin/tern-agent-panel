@@ -48,6 +48,13 @@ local function draw(ui, nextModel)
             add(link, "span", "at-name", node.name)
             local dot = node.state == "idle" and "○" or node.state == "unknown" and "◌" or "●"
             add(link, "span", "at-dot " .. node.state, dot)
+            for _, session in ipairs(node.piChildren or {}) do
+                local child = add(list, "div", "at-child")
+                add(child, "span", "at-branch")
+                add(child, "span", "at-icon pi")
+                add(child, "span", "at-name", session.title)
+                ui.attr(child, "title", session.title .. " · Pi ACP · PID " .. session.pid)
+            end
         end
     end
     ui.text("toggle", (compact and "▸  " or "▾  ") .. "Agents   " .. total)

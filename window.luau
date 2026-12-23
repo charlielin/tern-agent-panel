@@ -2,6 +2,7 @@ local previous
 local floating = false
 local working, finished, queue = {}, {}, {}
 local hostTitles = {}
+local piChildren, samplingProcesses = {}, false
 local names = {vibe = "Mistral Vibe", omp = "OMP", pi = "Pi", agy = "agy", codex = "Codex", claude = "Claude Code",
     opencode = "OpenCode", gemini = "Gemini CLI", copilot = "GitHub Copilot"}
 local states = {waiting_input = true, failed = true, working = true, done = true, idle = true, unknown = true}
@@ -50,6 +51,82 @@ end
 
 local function hasAgyTitle(title)
     return type(title) == "string" and title ~= "" and title ~= "agy" and title ~= "antigravity"
+end
+
+local sessionDirectory = (tern.getenv("HOME") or tern.getenv("USERPROFILE") or "") .. "/.cache/tern-agent-panel"
+
+local function samePiChildren(before, after)
+    for owner, list in pairs(after) do
+        local old = before[owner]
+        if not old or #old ~= #list then return false end
+        for i, child in ipairs(list) do
+            local prior = old[i]
+            if prior.pid ~= child.pid or prior.id ~= child.id or prior.title ~= child.title then return false end
+        end
+    end
+    for owner in pairs(before) do
+        if not after[owner] then return false end
+    end
+    return true
+end
+
+local function samplePiChildren(cx, onUpdate)
+    if samplingProcesses then return end
+    local panePids = {}
+    for _, agent in ipairs(cx.agents:list()) do
+        if agent.pid and agent.state ~= "exited" then panePids[agent.pid] = true end
+    end
+    if not next(panePids) then
+        piChildren = {}
+        return
+    end
+    samplingProcesses = true
+    cx.procs:list({limit = 5000}):next(function(snapshot, _, context)
+        samplingProcesses = false
+        local children = {}
+        if snapshot then
+            local parents, bridges = {}, {}
+            for _, proc in ipairs(snapshot.processes) do
+                parents[proc.pid] = proc.parent
+                local argv = proc.command or {}
+                local executable = (argv[1] or proc.executable or proc.name or ""):match("[^/\\]+$")
+                local script = (argv[2] or ""):gsub("\\", "/")
+                if executable == "pi-acp" or (executable == "node" and (
+                    script:match("/pi%-acp$") or script:match("/node_modules/pi%-acp/"))) then
+                    bridges[proc.pid] = true
+                end
+            end
+            local owners = {}
+            for pid in pairs(bridges) do
+                local parent = parents[pid]
+                while parent and not panePids[parent] and not bridges[parent] do
+                    parent = parents[parent]
+                end
+                if not panePids[pid] and panePids[parent] then owners[pid] = parent end
+            end
+            for pid, bridge in pairs(parents) do
+                local owner = owners[bridge]
+                if not owner then continue end
+                local ok, metadata = pcall(function()
+                    return tern.json.decode(tern.fs.read(sessionDirectory .. "/" .. pid .. ".json", 4096))
+                end)
+                if not ok or type(metadata) ~= "table" or metadata.parent ~= bridge
+                    or type(metadata.id) ~= "string" or type(metadata.title) ~= "string" then continue end
+                local list = children[owner]
+                if not list then
+                    list = {}
+                    children[owner] = list
+                end
+                table.insert(list, {id = metadata.id, title = metadata.title, pid = pid})
+            end
+            for _, list in pairs(children) do
+                table.sort(list, function(a, b) return a.pid < b.pid end)
+            end
+        end
+        if samePiChildren(piChildren, children) then return end
+        piChildren = children
+        if context then onUpdate(context) end
+    end)
 end
 
 local function refresh(cx)
@@ -107,6 +184,7 @@ local function refresh(cx)
         end
         local root = {pane = id, kind = kind, name = title ~= "" and title or names[kind] or "Agent",
             active = id == focused, state = state}
+        if kind ~= "pi" and a and a.pid then root.piChildren = piChildren[a.pid] end
         root.position = positions[p.tab]
         table.insert(owner.roots, root)
     end
@@ -191,9 +269,11 @@ end})
 
 local function start(cx)
     if not previous then mount(cx, false) end
+    samplePiChildren(cx, refresh)
     local function tick(context)
         tern.timer(3000, tick)
         refresh(context)
+        samplePiChildren(context, refresh)
     end
     tern.timer(3000, tick)
 end

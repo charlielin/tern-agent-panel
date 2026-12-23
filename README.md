@@ -36,13 +36,22 @@ A green dot pulses every 1.5 seconds while an agent works. Orange means the agen
 
 ## Client support
 
-The panel recognizes OMP, Pi, Antigravity CLI, Claude Code, Codex, OpenCode, Mistral Vibe, Gemini CLI and GitHub Copilot CLI by the program or command Tern reports. Other panes marked as agents by Tern get a generic robot icon. If a launcher hides the command and Tern does not identify the pane as an agent, the pane may be missing. Internal subagents are not listed. The panel also recognizes OMP in a shell when Tern reports a session file, without opening the file.
+The panel recognizes OMP, Pi, Antigravity CLI, Claude Code, Codex, OpenCode, Mistral Vibe, Gemini CLI and GitHub Copilot CLI by the program or command Tern reports. Other panes marked as agents by Tern get a generic robot icon. If a launcher hides the command and Tern does not identify the pane as an agent, the pane may be missing. The panel also recognizes OMP in a shell when Tern reports a session file, without opening the file.
 
 Antigravity CLI rows use the title reported by Tern. When the window reports only the program name, the panel checks the local Tern host for the original pane title. If neither provides a title, the panel shows `agy`.
 
+With the bundled Pi extension installed, the panel shows active Pi ACP sessions as named children of their local parent Agent. It uses the Pi session name or the task heading when the automatically generated name contains prompt boilerplate. Rows disappear when their Pi process exits.
+
+For a locally linked plugin, link the extension into Pi’s global extension directory, then start a new Pi ACP session.
+
+```sh
+mkdir -p ~/.pi/agent/extensions
+ln -s "$PWD/pi/agent-panel.ts" ~/.pi/agent/extensions/tern-agent-panel.ts
+```
+
 ## Local data access
 
-The plugin reads pane titles, program names, commands and agent status through Tern. When status information is missing for Pi or Antigravity CLI, it also reads the last few lines of terminal output. It does not scan system processes, open session logs or upload session content. Session titles are visible when sharing your screen.
+The plugin reads pane titles, program names, commands, agent status and local process metadata through Tern. When status information is missing for Pi or Antigravity CLI, it also reads the last few lines of terminal output. It does not open session logs or upload session content. Session titles are visible when sharing your screen.
 
 ## Updating and uninstalling
 

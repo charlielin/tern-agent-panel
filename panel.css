@@ -18,6 +18,9 @@
 .at-row { height: 26px; flex-shrink: 0; padding: 0 5px; border-radius: 5px; }
 .at-row.selected { background: #8795ba30; }
 .at-row:hover { background: #8795ba22; }
+.at-child { position: relative; display: flex; align-items: center; height: 22px; padding: 0 5px 0 19px; flex-shrink: 0; color: var(--t2); }
+.at-branch { position: absolute; top: 4px; bottom: 50%; left: 11px; width: 5px; color: var(--t3); border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; border-bottom-left-radius: 3px; }
+.at-child .at-icon { width: 13px; height: 13px; margin-right: 5px; }
 .at-link { height: 26px; }
 .at-name, .at-group { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .at-icon { width: 17px; height: 17px; margin-right: 7px; flex-shrink: 0; text-align: center; background-size: contain; background-position: center; background-repeat: no-repeat; }
