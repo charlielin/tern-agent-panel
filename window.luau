@@ -7,7 +7,7 @@ local names = {vibe = "Mistral Vibe", omp = "OMP", pi = "Pi", agy = "agy", codex
 local states = {waiting_input = true, failed = true, working = true, done = true, idle = true, unknown = true}
 
 local aliases = {
-    antigravity = "agy", ["claude-code"] = "claude", ["codex-cli"] = "codex",
+    ["pi-tern"] = "pi", antigravity = "agy", ["claude-code"] = "claude", ["codex-cli"] = "codex",
     ["opencode-ai"] = "opencode", ["gemini-cli"] = "gemini",
     ["github-copilot"] = "copilot", ["copilot-cli"] = "copilot",
 }

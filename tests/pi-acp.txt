@@ -1,0 +1,7 @@
+tabs vertical
+ready
+run "pi-tern() { cat; }"
+run "pi-tern"
+plugins run plugin.agent-panel.float
+hover .floating .at-icon.pi
+shot pi-acp
